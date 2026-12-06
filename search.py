@@ -121,20 +121,19 @@ BLOG_PATH = re.compile(
 # Nominatim with country=India, so a store priced in dollars on a foreign domain
 # is not "near you" whatever Tavily thinks (it returned US dress shops for an
 # Indian PIN code during testing).
-FOREIGN_TLD_SUFFIXES = (
-    ".us", ".uk", ".co.uk", ".ca", ".au", ".nz", ".eu", ".de", ".fr", ".es",
-    ".it", ".nl", ".ae", ".sg", ".com.au",
+#
+# One list serves both signals: a domain suffix ("shop.co.uk") and the first
+# folder of a plain .com storefront ("c-and-a.com/eu/...").
+FOREIGN_REGIONS = (
+    "us", "uk", "gb", "ca", "au", "nz", "eu", "de", "fr", "es", "it",
+    "nl", "ae", "sg",
 )
-FOREIGN_CURRENCY = re.compile(
-    r"(\$\s?\d|\busd\b|\bgbp\b|\beur\b|£\s?\d|€\s?\d)", re.IGNORECASE
-)
-INDIAN_CURRENCY = re.compile(r"(₹|\binr\b|\brupees?\b)", re.IGNORECASE)
-# Market/locale folders such as /eu/, /en-gb/ or /us/en/ mark a foreign storefront
-# even when the domain itself is a plain .com.
-FOREIGN_LOCALE_PATH = re.compile(
-    r"/(eu|uk|gb|us|ca|au|nz|de|fr|es|it|nl|ae|sg|en-gb|en-us|en-ca|en-au)(/|$)",
-    re.IGNORECASE,
-)
+# Storefront folders that mean "the Indian shop", outranking any dollar sign in
+# the snippet (a coupon like "$5 off" is not a US price).
+INDIA_FOLDERS = ("in", "india")
+INDIA_HOST = re.compile(r"(^|\.)[a-z0-9-]*india(\.[a-z0-9-]|$)", re.IGNORECASE)
+FOREIGN_CURRENCY = re.compile(r"[$£€]\s?\d|\b(?:usd|gbp|eur)\b", re.IGNORECASE)
+INDIAN_CURRENCY = re.compile(r"₹|\binr\b|\brupees?\b|\brs\.?\s?\d", re.IGNORECASE)
 
 PERSONAL_INTENT = (
     "shop", "store", "buy", "order", "delivery", "deliver", "price", "book",
@@ -272,24 +271,32 @@ def _depth(url: str) -> int:
     return 0 if not path else path.count("/") + 1
 
 
+def _folder(url: str) -> str:
+    """First path folder as a market/locale code: /eu/... -> "eu", /en-in/ -> "in"."""
+    first = urlparse(url).path.strip("/").split("/", 1)[0].lower()
+    return first[3:] if first.startswith(("en-", "en_")) else first
+
+
 def is_foreign_store(result: dict) -> bool:
     """True when a Personal-mode shop clearly sells to a non-Indian market.
 
     The word "India" is not proof of an Indian shop: a US dress seller listed an
-    item called "India Bandage Top" with prices in USD.  Prices are the stronger
-    signal, so a rupee price keeps a store and a dollar/euro/pound price without
-    one drops it.
+    item called "India Bandage Top" with prices in USD.  The URL is the stronger
+    signal, and within a plain .com only the first folder counts (a deeper /us/
+    on an Indian page is not a market switch).  Prices settle the rest: dollars,
+    euros or pounds with no rupee price mean the shop is not selling here.
     """
     url = result.get("url") or ""
     host = _host(url)
-    text = f"{result.get('title') or ''} {result.get('content') or ''}"
-    if host.endswith(".in"):
+    folder = _folder(url)
+    if host.endswith(".in") or folder in INDIA_FOLDERS or INDIA_HOST.search(host):
         return False
-    if any(host.endswith(suffix) for suffix in FOREIGN_TLD_SUFFIXES):
+    if any(host.endswith("." + region) for region in FOREIGN_REGIONS):
         return True
-    if FOREIGN_LOCALE_PATH.search(urlparse(url).path or ""):
+    if folder in FOREIGN_REGIONS:
         return True
-    return bool(FOREIGN_CURRENCY.search(text)) and not INDIAN_CURRENCY.search(text)
+    text = f"{result.get('title') or ''} {result.get('content') or ''}"
+    return not INDIAN_CURRENCY.search(text) and bool(FOREIGN_CURRENCY.search(text))
 
 
 def _matches_host(host: str, domain: str) -> bool:

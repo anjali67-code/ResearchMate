@@ -856,7 +856,7 @@ def render_pro_card(number: int, result: dict, profile: dict, cfg: dict, lang: s
 
 # Bump this whenever search.py's query building or ranking changes: the cached
 # result sets are otherwise served for 30 minutes and hide the fix.
-SEARCH_CACHE_VERSION = 2
+SEARCH_CACHE_VERSION = 3
 
 
 @st.cache_data(ttl=1800, show_spinner=False)

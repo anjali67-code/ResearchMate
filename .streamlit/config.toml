@@ -1,0 +1,14 @@
+# Streamlit's built-in theme only needs to match the Night palette: the Day
+# palette is applied over it by theme-day.css at runtime. These values used to
+# carry the old navy/indigo scheme (#0f131c / #6f8bff), which Streamlit paints
+# with higher priority than the injected stylesheet.
+[theme]
+base = "dark"
+primaryColor = "#6366F1"
+backgroundColor = "#05070D"
+secondaryBackgroundColor = "#0B0F1A"
+textColor = "#E6E9F2"
+font = "sans serif"
+
+[server]
+headless = false

@@ -1,0 +1,64 @@
+/* Webnest - Night palette (default).
+   Every colour, border and shadow in the app comes from these tokens; the
+   shared stylesheet only ever refers to them, so this block alone decides how
+   the dark theme looks. Near-black base, one cool tint, flat surfaces. */
+
+:root {
+    color-scheme: dark;
+
+    /* surfaces */
+    --bg: #05070D;
+    --sidebar: #070A12;
+    --surface: #0B0F1A;
+    --card: #0F1424;
+    --card-hover: #141A2E;
+    --chip: #141A2E;
+
+    /* lines */
+    --border: #1C2236;
+    --border-strong: #2A3350;
+
+    /* text (ALL body copy passes WCAG AA on --card and --bg) */
+    --text: #E6E9F2;
+    --text-muted: #8A93AB;
+
+    /* accents */
+    --accent: #6366F1;
+    --accent-hover: #7B7EF5;
+    --accent-text: #A5B4FC; /* accent used as text: 9:1 on --card */
+    --accent-2: #F472B6;    /* thin card top borders only */
+    --on-accent: #FFFFFF;
+    --ring: rgba(99, 102, 241, 0.30);
+
+    /* mode tints */
+    --personal: #F472B6;
+    --professional: #818CF8;
+
+    /* status chips: 12% tinted backgrounds */
+    --free: #34D399;
+    --free-bg: rgba(52, 211, 153, 0.12);
+    --freemium: #FBBF24;
+    --freemium-bg: rgba(251, 191, 36, 0.12);
+    --paid: #F87171;
+    --paid-bg: rgba(248, 113, 113, 0.12);
+    --paid-line: rgba(248, 113, 113, 0.28);
+
+    /* depth: soft shadows on the hero and on hover only */
+    --shadow-hero: 0 18px 44px rgba(0, 0, 0, 0.50);
+    --shadow-hover: 0 12px 26px rgba(0, 0, 0, 0.50);
+    --shadow-card: none;
+    --shadow-field: none;
+
+    /* barely-there texture instead of the old navy gradient */
+    --hero-tint: rgba(99, 102, 241, 0.06);
+    --grid-dot: rgba(255, 255, 255, 0.02);
+    --sheen: rgba(255, 255, 255, 0.025);
+
+    /* Streamlit's own variable names, pointed at the same tokens so any widget
+       that reads the platform theme follows the palette instead of falling
+       back to Streamlit's built-in navy. */
+    --primary-color: #6366F1;
+    --background-color: #05070D;
+    --secondary-background-color: #0B0F1A;
+    --text-color: #E6E9F2;
+}

@@ -1,0 +1,64 @@
+/* Webnest - Day palette.
+   Soft, layered cool grey: the page is never pure white, so cards, the sidebar
+   and input fields read as separate planes. Same token names as the night
+   palette, so the shared stylesheet switches with no extra rules. */
+
+:root {
+    color-scheme: light;
+
+    /* surfaces */
+    --bg: #E4E8F1;
+    --sidebar: #D9DFEB;
+    --surface: #EDF0F6;
+    --card: #F6F8FC;
+    --card-hover: #FFFFFF;
+    --chip: #EDF0F6;
+
+    /* lines */
+    --border: #C3CBDC;
+    --border-strong: #AAB5CA;
+
+    /* text (ALL body copy passes WCAG AA on --card and --bg) */
+    --text: #141A2B;
+    --text-muted: #566079;
+
+    /* accents */
+    --accent: #4F46E5;
+    --accent-hover: #4338CA;
+    --accent-text: #4338CA;
+    --accent-2: #DB2777;
+    --on-accent: #FFFFFF;
+    --ring: rgba(79, 70, 229, 0.20);
+
+    /* mode tints */
+    --personal: #DB2777;
+    --professional: #4F46E5;
+
+    /* status chips: 12% tinted backgrounds */
+    --free: #047857;
+    --free-bg: rgba(4, 120, 87, 0.12);
+    --freemium: #B45309;
+    --freemium-bg: rgba(180, 83, 9, 0.12);
+    --paid: #B91C1C;
+    --paid-bg: rgba(185, 28, 28, 0.12);
+    --paid-line: rgba(185, 28, 28, 0.22);
+
+    /* depth: a hairline shadow keeps cards off the page */
+    --shadow-hero: 0 16px 38px rgba(20, 26, 43, 0.10);
+    --shadow-card: 0 1px 2px rgba(20, 26, 43, 0.08);
+    --shadow-hover: 0 8px 18px rgba(20, 26, 43, 0.10);
+    --shadow-field: 0 1px 2px rgba(20, 26, 43, 0.05);
+
+    /* almost no wash on light surfaces */
+    --hero-tint: rgba(79, 70, 229, 0.05);
+    --grid-dot: rgba(20, 26, 43, 0.035);
+    --sheen: rgba(20, 26, 43, 0.02);
+
+    /* Streamlit's own variable names, pointed at the same tokens so any widget
+       that reads the platform theme follows the palette instead of falling
+       back to Streamlit's dark defaults. */
+    --primary-color: #4F46E5;
+    --background-color: #E4E8F1;
+    --secondary-background-color: #EDF0F6;
+    --text-color: #141A2B;
+}

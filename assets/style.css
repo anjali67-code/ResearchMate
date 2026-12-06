@@ -1,0 +1,746 @@
+/* Webnest - shared layout and components.
+   Colours come from the active palette in theme-night.css or theme-day.css,
+   so every rule below works in both themes. */
+
+html { font-size: 19px; }
+/* Streamlit's config text colour would otherwise leak onto <body> and make
+   stray text invisible when the Day palette is active. */
+html, body { background: var(--bg) !important; color: var(--text) !important; }
+
+.block-container { padding-top: 2.4rem; padding-bottom: 3.6rem; max-width: 1140px; }
+#MainMenu, footer { visibility: hidden; }
+
+/* Streamlit's own chrome. The Deploy button belongs to Streamlit hosting,
+   not to this app, so it is removed from the header. */
+[data-testid="stAppDeployButton"] { display: none !important; }
+[data-testid="stToolbar"] { background: transparent !important; }
+header[data-testid="stHeader"] { background: transparent !important; }
+
+/* ---------- page frame ---------- */
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background:
+        radial-gradient(var(--grid-dot) 1px, transparent 1.1px),
+        radial-gradient(1200px 520px at 50% -18%, var(--hero-tint), transparent 70%),
+        var(--bg) !important;
+    background-size: 30px 30px, auto, auto !important;
+    background-attachment: fixed !important;
+    color: var(--text);
+}
+
+.stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stCaptionContainer"] p { color: var(--text-muted) !important; }
+.stApp [data-testid="stWidgetLabel"] p { color: var(--text) !important; }
+.stApp [data-testid="stDivider"] hr,
+.stApp hr { border-color: var(--border) !important; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+    background: var(--border-strong); border-radius: 999px;
+    border: 3px solid transparent; background-clip: content-box;
+}
+::selection { background: var(--ring); color: var(--text); }
+
+/* ---------- header ---------- */
+.rm-header {
+    position: relative;
+    display: flex; align-items: center; gap: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px; padding: 26px 30px; margin-bottom: 22px;
+    overflow: hidden; box-shadow: var(--shadow-hero);
+}
+.rm-header::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 2px;
+    background: var(--accent-2);
+}
+.rm-logo {
+    position: relative; z-index: 1;
+    flex: none; width: 58px; height: 58px; line-height: 0;
+}
+.rm-logo svg { width: 58px; height: 58px; display: block; }
+.rm-brand { position: relative; z-index: 1; min-width: 0; }
+.rm-brand-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rm-header h1 {
+    margin: 0; font-size: 1.82rem; color: var(--text);
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-weight: 700; letter-spacing: -0.004em; line-height: 1.15;
+}
+.rm-tag {
+    font-size: .66rem; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--text-muted);
+    background: var(--chip); border: 1px solid var(--border);
+    border-radius: 999px; padding: .24rem .6rem; white-space: nowrap;
+}
+.rm-header p { margin: 7px 0 0; color: var(--text-muted); font-size: .92rem; }
+
+/* ---------- segmented switch (Personal / Professional, Night / Day) ---------- */
+div[role="radiogroup"] {
+    display: inline-flex; flex-wrap: wrap; gap: 4px;
+    width: fit-content; max-width: 100%;
+    background: var(--chip); border: 1px solid var(--border);
+    border-radius: 14px; padding: 4px;
+}
+label[data-testid="stRadioOption"] {
+    background: transparent; border: 1px solid transparent;
+    border-radius: 10px; padding: .44rem 1.15rem; margin: 0;
+    cursor: pointer; transition: background .18s ease, border-color .18s ease,
+        box-shadow .18s ease, color .18s ease;
+}
+/* Streamlit colours the option label text itself, so the colour needs a
+   selector that outranks it. */
+.stApp label[data-testid="stRadioOption"] p {
+    color: var(--text-muted) !important; font-weight: 650; font-size: .88rem;
+    line-height: 1.2; transition: color .18s ease;
+}
+label[data-testid="stRadioOption"]:hover { background: var(--card-hover); }
+label[data-testid="stRadioOption"]:hover p { color: var(--text) !important; }
+label[data-testid="stRadioOption"][data-selected="true"] {
+    background: var(--accent); border-color: var(--accent); box-shadow: none;
+}
+label[data-testid="stRadioOption"][data-selected="true"] p {
+    color: var(--on-accent) !important; font-weight: 650;
+}
+/* segmented control: the tiny radio dot is redundant next to the pill, and
+   Streamlit paints it with its own colours, so it is hidden */
+label[data-testid="stRadioOption"] > div > div:first-child { display: none !important; }
+label[data-testid="stRadioOption"]:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---------- mode banner ---------- */
+.rm-banner {
+    position: relative;
+    border-radius: 18px; padding: 18px 22px; margin: 0 0 18px;
+    background: var(--card);
+    border: 1px solid var(--border); box-shadow: var(--shadow-card);
+}
+.rm-banner-text { min-width: 0; }
+.rm-banner h2 {
+    margin: 0; font-size: 1.16rem; color: var(--text);
+    font-weight: 750; letter-spacing: -0.015em;
+}
+.rm-banner p { margin: 4px 0 0; color: var(--text-muted); font-size: .88rem; }
+.rm-banner.rm-personal { border-left: 3px solid var(--personal); }
+.rm-banner.rm-professional { border-left: 3px solid var(--professional); }
+
+/* ---------- search panel ---------- */
+div[data-testid="stForm"] {
+    position: relative; overflow: hidden;
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 18px !important;
+    padding: 20px 22px !important;
+    box-shadow: var(--shadow-card);
+}
+div[data-testid="stForm"]::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 2px;
+    background: var(--accent);
+}
+div[data-testid="stForm"] [data-testid="stFormSubmitButton"] { margin-top: .3rem; }
+
+/* ---------- results ---------- */
+.rm-results-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin: 6px 0 14px;
+}
+.rm-results-title {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 1.15rem; font-weight: 750; color: var(--text);
+    letter-spacing: -0.015em;
+}
+.rm-results-title::before {
+    content: ""; width: 4px; height: 1.05em; border-radius: 999px;
+    background: var(--accent);
+}
+.rm-results-meta {
+    font-size: .74rem; color: var(--text-muted);
+    background: var(--chip); border: 1px solid var(--border);
+    border-radius: 999px; padding: .24rem .66rem;
+}
+
+/* cards: 1px outline all round plus the thin accent-2 top edge */
+.rm-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-top: 2px solid var(--accent-2);
+    border-radius: 14px; padding: 18px 20px 16px; margin: 0 0 8px;
+    box-shadow: var(--shadow-card);
+    transition: background .18s ease, border-color .18s ease,
+        box-shadow .18s ease, transform .18s ease;
+}
+.rm-card:hover {
+    background: var(--card-hover);
+    border-color: var(--border-strong); border-top-color: var(--accent-2);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+}
+
+.rm-card-top { display: flex; align-items: flex-start; gap: 14px; }
+.rm-rank {
+    flex: none; width: 34px; height: 34px; border-radius: 11px;
+    background: var(--chip); border: 1px solid var(--border);
+    color: var(--text); font-weight: 700; font-size: .78rem;
+    display: grid; place-items: center;
+}
+.rm-card-text { flex: 1 1 auto; min-width: 0; }
+.rm-card-title {
+    font-weight: 650; font-size: 1.04rem; color: var(--text);
+    text-decoration: none; line-height: 1.35; display: inline-block;
+    transition: color .15s ease;
+}
+.rm-card-title:hover { color: var(--accent-text); text-decoration: none; }
+/* professional cards keep the summary to a single line */
+.rm-professional .rm-snippet {
+    display: block; -webkit-line-clamp: none; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; margin-top: 7px;
+}
+.rm-host {
+    display: flex; align-items: center; gap: 6px;
+    font-size: .78rem; color: var(--text-muted); margin-top: 5px;
+}
+.rm-fav { width: 16px; height: 16px; border-radius: 4px; }
+.rm-snippet {
+    margin: 9px 0 0; color: var(--text); font-size: .85rem; line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.rm-badge {
+    flex: none; margin-left: auto; font-size: .66rem; font-weight: 750;
+    letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
+    padding: .3rem .62rem; border-radius: 999px;
+}
+.rm-badge-free { background: var(--free-bg); color: var(--free); }
+.rm-badge-mid { background: var(--freemium-bg); color: var(--freemium); }
+.rm-badge-paid {
+    background: var(--paid-bg); color: var(--paid);
+    box-shadow: inset 0 0 0 1px var(--paid-line);
+}
+.rm-badge-none { background: var(--chip); color: var(--text-muted); }
+
+.rm-card-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--border); padding-top: 10px; margin-top: 14px;
+}
+.rm-open { font-size: .8rem; font-weight: 700; text-decoration: none; }
+.rm-personal .rm-open { color: var(--personal); }
+.rm-professional .rm-open { color: var(--professional); }
+.rm-open:hover { text-decoration: underline; }
+.rm-url {
+    font-size: .72rem; color: var(--text-muted); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; max-width: 58%;
+}
+.rm-pageinfo {
+    text-align: center; font-size: .8rem; color: var(--text-muted);
+    padding-top: .45rem;
+}
+
+/* ---------- buttons ---------- */
+/* Streamlit 1.68 wraps buttons in [data-testid="stButton"] (sometimes with a
+   tooltip wrapper inside), so never rely on "div.stButton > button". */
+[data-testid="stButton"] button,
+[data-testid="stDownloadButton"] button,
+[data-testid="stFormSubmitButton"] button {
+    border-radius: 11px !important;
+    border: 1px solid var(--border) !important;
+    font-weight: 650; height: auto; min-height: 2.7rem;
+    padding: .45rem .9rem; line-height: 1.35; white-space: normal;
+    background: var(--card) !important; color: var(--text) !important;
+    transition: background .18s ease, border-color .18s ease,
+        box-shadow .18s ease, transform .18s ease;
+}
+[data-testid="stButton"] button:hover,
+[data-testid="stDownloadButton"] button:hover {
+    background: var(--chip) !important;
+    border-color: var(--border-strong) !important; color: var(--text) !important;
+}
+[data-testid="stButton"] button:focus-visible,
+[data-testid="stFormSubmitButton"] button:focus-visible {
+    outline: 2px solid var(--accent) !important; outline-offset: 2px;
+}
+[data-testid="stButton"] button p,
+[data-testid="stDownloadButton"] button p,
+[data-testid="stFormSubmitButton"] button p { color: inherit !important; }
+
+div[data-testid="stFormSubmitButton"] button,
+[data-testid="stButton"] button[kind="primary"] {
+    min-width: 11rem;
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+    box-shadow: none;
+}
+div[data-testid="stFormSubmitButton"] button:hover,
+[data-testid="stButton"] button[kind="primary"]:hover {
+    background: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+}
+div[data-testid="stFormSubmitButton"] button p,
+[data-testid="stButton"] button[kind="primary"] p { color: var(--on-accent) !important; }
+[data-testid="stFormSubmitButton"] button:disabled,
+[data-testid="stButton"] button:disabled {
+    opacity: .55; box-shadow: none; transform: none;
+}
+
+/* let long labels wrap instead of showing "Customised birthday c..." */
+[data-testid="stButton"] button div,
+[data-testid="stButton"] button p {
+    white-space: normal; overflow: visible; text-overflow: clip;
+}
+
+/* suggestion chips: equal-width columns, equal heights, text may wrap */
+.st-key-rm_suggestions div[data-testid="stHorizontalBlock"] {
+    display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+.st-key-rm_suggestions div[data-testid="stHorizontalBlock"] > div {
+    width: auto !important; min-width: 0;
+}
+.st-key-rm_suggestions div[data-testid="stVerticalBlock"] { align-items: stretch; }
+.st-key-rm_suggestions div[data-testid="stElementContainer"] { width: 100%; }
+.st-key-rm_suggestions [data-testid="stButton"] {
+    width: 100%; display: flex; flex-direction: column;
+}
+.st-key-rm_suggestions [data-testid="stButton"] button {
+    width: 100%; flex: 1 1 auto; min-height: 3.5rem;
+    background: var(--chip) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+    font-size: .84rem; font-weight: 600; border-radius: 12px !important;
+}
+.st-key-rm_suggestions [data-testid="stButton"] button:hover {
+    border-color: var(--accent) !important;
+    background: var(--card-hover) !important;
+    color: var(--text) !important;
+    transform: translateY(-1px);
+}
+
+/* ---------- text inputs ---------- */
+[data-testid="stTextInputRootElement"] {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 11px !important;
+    box-shadow: var(--shadow-field);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+[data-testid="stTextInputRootElement"]:hover {
+    border-color: var(--border-strong) !important;
+}
+[data-testid="stTextInputRootElement"]:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px var(--ring);
+}
+[data-testid="stTextInputRootElement"] input {
+    background: transparent !important;
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text);
+}
+[data-testid="stTextInputRootElement"] input::placeholder {
+    color: var(--text-muted) !important;
+    -webkit-text-fill-color: var(--text-muted);
+    opacity: 1;
+}
+
+/* ---------- alerts ---------- */
+[data-testid="stAlert"],
+[data-testid="stAlertContainer"] {
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    color: var(--text) !important;
+}
+[data-testid="stAlert"] p,
+[data-testid="stAlertContainer"] p { color: var(--text) !important; }
+
+/* ---------- sidebar ---------- */
+section[data-testid="stSidebar"] {
+    background: var(--sidebar) !important;
+    border-right: 1px solid var(--border);
+}
+[data-testid="stSidebarContent"],
+[data-testid="stSidebarUserContent"] { background: transparent !important; }
+section[data-testid="stSidebar"] [data-testid="stButton"] { width: 100%; }
+section[data-testid="stSidebar"] [data-testid="stButton"] button {
+    width: 100%; justify-content: flex-start; text-align: left;
+    font-weight: 500; font-size: .82rem;
+    background: var(--card) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    padding: .45rem .7rem; border-radius: 10px;
+}
+section[data-testid="stSidebar"] [data-testid="stButton"] button:hover {
+    border-color: var(--accent) !important;
+    color: var(--text) !important;
+    transform: none;
+}
+/* the Night / Day switch sits in the sidebar, so keep it compact */
+section[data-testid="stSidebar"] div[role="radiogroup"] {
+    gap: 3px; padding: 3px; border-radius: 12px; width: 100%;
+}
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"] {
+    flex: 1 1 0; display: flex; justify-content: center;
+    padding: .34rem .5rem; border-radius: 9px;
+}
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"] p {
+    font-size: .78rem;
+}
+.rm-side-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: .7rem; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--text-muted); margin: .3rem 0 .6rem;
+}
+.rm-side-title::after {
+    content: ""; flex: 1 1 auto; height: 1px; background: var(--border);
+}
+/* recent searches: small, compact rows (only the last few are listed) */
+div[class*="st-key-rm_history"] [data-testid="stVerticalBlock"] { gap: .28rem; }
+div[class*="st-key-rm_history"] [data-testid="stButton"] button {
+    padding: .22rem .5rem; border-radius: 7px; font-size: .7rem;
+    min-height: 0 !important; height: auto !important; line-height: 1.2;
+}
+div[class*="st-key-rm_history"] [data-testid="stButton"] button p {
+    font-size: .7rem; line-height: 1.2; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; margin: 0;
+}
+div[class*="st-key-rm_history"] [data-testid="stButton"] button div,
+div[class*="st-key-rm_history"] [data-testid="stButton"] button span { font-size: .7rem; }
+
+/* ---------- chips: distance, rating, hours, delivery ---------- */
+.rm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.rm-chip {
+    font-size: .7rem; font-weight: 650; color: var(--text-muted);
+    background: var(--chip); border: 1px solid var(--border);
+    border-radius: 999px; padding: .2rem .55rem; white-space: nowrap;
+}
+.rm-chip-star { color: var(--freemium); background: var(--freemium-bg); border-color: transparent; }
+.rm-chip-open { color: var(--free); background: var(--free-bg); border-color: transparent; }
+.rm-chip-closed { color: var(--paid); background: var(--paid-bg); border-color: transparent; }
+.rm-chip-warn { color: var(--freemium); background: var(--freemium-bg); border-color: transparent; }
+
+/* ---------- shop metadata ---------- */
+.rm-shop-meta { margin-top: 10px; display: grid; gap: 5px; }
+.rm-shop-row { display: flex; gap: 8px; font-size: .82rem; color: var(--text); line-height: 1.45; }
+.rm-shop-row span:first-child { flex: none; width: 1rem; opacity: .9; }
+.rm-shop-row a { color: var(--accent-text); text-decoration: none; }
+.rm-shop-row a:hover { text-decoration: underline; }
+.rm-dim { color: var(--text-muted); }
+
+/* ---------- "why this result" line + share row ---------- */
+.rm-why { margin-top: 11px; font-size: .75rem; color: var(--text-muted); }
+.rm-why span {
+    font-weight: 800; font-size: .64rem; letter-spacing: .07em;
+    text-transform: uppercase; margin-right: 6px; color: var(--text-muted);
+}
+.rm-share { display: inline-flex; align-items: center; gap: 8px; }
+.rm-share-btn {
+    font-family: inherit; font-size: .73rem; font-weight: 650;
+    color: var(--accent-text); background: transparent;
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: .18rem .52rem; text-decoration: none; cursor: pointer;
+    transition: border-color .16s ease, background .16s ease;
+}
+.rm-share-btn:hover { border-color: var(--accent); background: var(--chip); }
+
+/* ---------- professional extras ---------- */
+.rm-points { margin: 8px 0 0; padding-left: 1.05rem; color: var(--text); font-size: .82rem; line-height: 1.5; }
+.rm-limit { margin: 7px 0 0; font-size: .78rem; color: var(--text-muted); }
+.rm-limit span { font-weight: 750; }
+.rm-summary {
+    border: 1px solid var(--border); border-top: 2px solid var(--accent-2);
+    border-radius: 16px; padding: 12px 15px;
+    margin: 0 0 12px; background: var(--card);
+    box-shadow: var(--shadow-card);
+}
+.rm-summary-head {
+    display: flex; align-items: center; gap: 9px; font-size: .68rem;
+    font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted);
+}
+.rm-summary-badge {
+    color: var(--on-accent); border-radius: 999px; padding: .16rem .5rem;
+    font-size: .62rem; letter-spacing: .08em; background: var(--accent);
+}
+.rm-summary p { margin: 7px 0 0; color: var(--text); font-size: .88rem; line-height: 1.45; }
+.rm-rec {
+    border: 1px solid var(--border); border-top: 2px solid var(--accent-2);
+    border-radius: 14px; padding: 14px 16px;
+    background: var(--card); height: 100%; box-shadow: var(--shadow-card);
+}
+.rm-rec-label {
+    font-size: .64rem; font-weight: 800; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent-text);
+}
+.rm-rec-name { margin-top: 7px; font-size: 1rem; font-weight: 700; color: var(--text); }
+.rm-rec-name a { color: inherit; text-decoration: none; }
+.rm-rec-name a:hover { color: var(--accent-text); }
+.rm-rec-meta { margin-top: 5px; font-size: .78rem; color: var(--text-muted); }
+.rm-subhead {
+    margin: 16px 0 9px; font-size: .92rem; font-weight: 750;
+    color: var(--text); letter-spacing: -0.01em;
+}
+
+/* ---------- comparison table ---------- */
+.rm-table-wrap {
+    overflow-x: auto; border: 1px solid var(--border); border-radius: 14px;
+    margin: 0 0 16px; background: var(--card);
+}
+.rm-compare { width: 100%; border-collapse: collapse; font-size: .8rem; min-width: 640px; }
+.rm-compare th {
+    text-align: left; padding: .6rem .8rem; color: var(--text-muted);
+    background: var(--surface);
+    font-size: .66rem; letter-spacing: .07em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.rm-compare td { padding: .6rem .8rem; color: var(--text); border-bottom: 1px solid var(--border); vertical-align: top; }
+.rm-compare tbody tr:last-child td { border-bottom: none; }
+.rm-compare tbody tr:hover td { background: var(--card-hover); }
+.rm-compare .rm-cmp-name { color: var(--text); font-weight: 650; }
+.rm-cmp-drop { margin: 0 0 16px; }
+.rm-cmp-drop > summary {
+    display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
+    font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--text-muted); margin: 0 0 8px;
+}
+.rm-cmp-drop > summary::-webkit-details-marker { display: none; }
+.rm-cmp-drop > summary::before { content: "\25B8"; color: var(--accent-text); font-size: .82rem; }
+.rm-cmp-drop[open] > summary::before { content: "\25BE"; }
+.rm-cmp-count {
+    background: var(--chip); color: var(--text-muted); border-radius: 999px;
+    padding: .1rem .45rem; font-size: .62rem; letter-spacing: .04em;
+}
+.rm-cmp-drop .rm-table-wrap { margin: 0; }
+.rm-cmp-points { margin: 0; padding-left: .95rem; font-size: .7rem; line-height: 1.4; }
+.rm-cmp-points li { margin: .1rem 0; }
+.rm-cmp-plain { color: var(--text-muted); }
+
+/* ---------- settings bar ---------- */
+div[class*="st-key-rm_settings"] {
+    border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+    margin: 2px 0 10px; background: var(--card); box-shadow: var(--shadow-card);
+}
+div[class*="st-key-rm_settings"] .rm-settings-label { margin-bottom: 2px; }
+div[class*="st-key-rm_settings"] [data-testid="stWidgetLabel"] p {
+    font-size: .62rem; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-muted);
+}
+div[class*="st-key-rm_settings"] [data-testid="stRadio"] { margin-bottom: 0; }
+.rm-settings-label {
+    font-size: .7rem; font-weight: 800; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent);
+}
+
+/* ---------- skeleton loader ---------- */
+.rm-skel {
+    display: flex; gap: 14px; border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 12px; background: var(--card);
+}
+.rm-skel-rank { width: 34px; height: 34px; border-radius: 11px; background: var(--chip); flex: none; }
+.rm-skel-body { flex: 1 1 auto; display: grid; gap: 9px; }
+.rm-skel-line {
+    height: 12px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--chip), var(--border), var(--chip));
+    background-size: 200% 100%; animation: rm-shimmer 1.3s linear infinite;
+}
+.w90 { width: 90%; } .w70 { width: 70%; } .w60 { width: 60%; } .w30 { width: 30%; }
+@keyframes rm-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rm-skel-line { animation: none; }
+}
+
+/* ---------- saved results in the sidebar ---------- */
+.rm-bm {
+    display: block; font-size: .8rem; color: var(--text); text-decoration: none;
+    padding: .38rem .1rem; border-bottom: 1px solid var(--border);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rm-bm:hover { color: var(--accent-text); }
+
+/* Streamlit paints "Press Enter to submit form" inside the field and the app's
+   larger base font made it collide with the PIN text, so it is hidden: the
+   submit button already says what to do. */
+[data-testid="InputInstructions"] { display: none !important; }
+
+/* compact per-result controls (compare checkbox, save button) */
+[data-testid="stCheckbox"] { margin: 2px 0 6px; }
+[data-testid="stCheckbox"] label { justify-content: center; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 640px) {
+    .block-container { padding-top: 1rem; padding-left: .8rem; padding-right: .8rem; }
+    .rm-header { padding: 16px 16px; gap: 12px; border-radius: 15px; }
+    .rm-logo, .rm-logo svg { width: 42px; height: 42px; }
+    .rm-header h1 { font-size: 1.32rem; }
+    .rm-header p { font-size: .84rem; }
+    .rm-banner { padding: 13px 15px; }
+    .rm-banner h2 { font-size: 1rem; }
+    div[data-testid="stForm"] { padding: 14px !important; }
+    .rm-card { padding: 15px; }
+    .rm-card-top { flex-wrap: wrap; gap: 10px; }
+    .rm-rank { width: 28px; height: 28px; font-size: .7rem; }
+    .rm-card-title { font-size: .96rem; }
+    .rm-badge { margin-left: 0; order: 3; }
+    .rm-card-foot { flex-wrap: wrap; gap: 6px; }
+    .rm-url { max-width: 100%; }
+    .rm-pageinfo { font-size: .76rem; }
+    div[data-testid="stFormSubmitButton"] button,
+    [data-testid="stButton"] button[kind="primary"] { min-width: 0; width: 100%; }
+    .rm-why { font-size: .72rem; }
+    .rm-share-btn { padding: .22rem .5rem; }
+    .rm-compare { min-width: 560px; }
+}
+
+/* ---------- Streamlit's own widgets: same tokens as the app ----------
+   Streamlit 1.68 renders selects, dropdowns and checkboxes with react-aria,
+   not BaseWeb, so these selectors are the current markup. They keep the
+   platform's default whites and greys out of both themes. */
+[data-testid="stSelectbox"] [role="group"],
+[data-testid="stMultiSelect"] [role="group"] {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 11px !important;
+    box-shadow: var(--shadow-field);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+[data-testid="stSelectbox"] [role="group"]:hover,
+[data-testid="stMultiSelect"] [role="group"]:hover {
+    border-color: var(--border-strong) !important;
+}
+[data-testid="stSelectbox"] [role="group"]:focus-within,
+[data-testid="stMultiSelect"] [role="group"]:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px var(--ring);
+}
+[data-testid="stSelectbox"] input,
+[data-testid="stMultiSelect"] input { color: var(--text) !important; }
+[data-testid="stSelectbox"] input::placeholder,
+[data-testid="stMultiSelect"] input::placeholder {
+    color: var(--text-muted) !important; opacity: 1;
+}
+[data-testid="stSelectbox"] [role="group"] svg,
+[data-testid="stMultiSelect"] [role="group"] svg { fill: var(--text-muted) !important; }
+
+/* the popup list itself */
+[data-testid="stSelectboxDropdown"],
+[data-testid="stMultiSelectDropdown"] {
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--shadow-hover) !important;
+    color: var(--text) !important;
+}
+[role="listbox"] { background: var(--card) !important; color: var(--text) !important; }
+[role="option"] {
+    background: var(--card) !important; color: var(--text) !important;
+    border-radius: 8px;
+}
+[role="option"] p { color: inherit !important; }
+[role="option"]:hover,
+[role="option"][data-focused="true"] { background: var(--card-hover) !important; }
+[role="option"][aria-selected="true"] { color: var(--accent-text) !important; }
+
+/* expander headers (filters, online stores) */
+[data-testid="stExpander"] details {
+    background: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--shadow-card);
+}
+[data-testid="stExpander"] summary {
+    background: transparent !important; color: var(--text) !important;
+}
+[data-testid="stExpander"] summary:hover { background: var(--card-hover) !important; }
+[data-testid="stExpander"] summary p { color: var(--text) !important; }
+[data-testid="stExpander"] summary svg { fill: var(--text-muted) !important; }
+
+/* compare checkbox */
+[data-testid="stCheckbox"] label > div:first-of-type {
+    background: var(--surface) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 5px;
+    transition: background .16s ease, border-color .16s ease;
+}
+[data-testid="stCheckbox"] label:hover > div:first-of-type {
+    border-color: var(--accent) !important;
+}
+[data-testid="stCheckbox"] label > div:first-of-type:has(svg) {
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+}
+[data-testid="stCheckbox"] svg polyline {
+    stroke: var(--on-accent) !important; fill: none;
+}
+[data-testid="stCheckbox"] [data-testid="stWidgetLabel"] p {
+    color: var(--text-muted) !important; font-size: .78rem; font-weight: 600;
+}
+[data-testid="stCheckbox"]:hover [data-testid="stWidgetLabel"] p {
+    color: var(--text) !important;
+}
+
+/* filter sliders */
+[data-testid="stSlider"] [role="slider"] {
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+    box-shadow: none !important;
+}
+[data-testid="stSlider"] [role="slider"]:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+}
+[data-testid="stSlider"] [data-testid="stThumbValue"],
+[data-testid="stSlider"] [data-testid="stTickBarMin"],
+[data-testid="stSlider"] [data-testid="stTickBarMax"] { color: var(--text-muted) !important; }
+
+/* tabs */
+[data-testid="stTabs"] [data-baseweb="tab-list"] {
+    background: var(--chip) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px; padding: 4px; gap: 4px;
+}
+[data-testid="stTabs"] [data-baseweb="tab"] {
+    background: transparent !important; color: var(--text-muted) !important;
+    border-radius: 9px;
+}
+[data-testid="stTabs"] [data-baseweb="tab"]:hover {
+    background: var(--card-hover) !important; color: var(--text) !important;
+}
+[data-testid="stTabs"] [aria-selected="true"] {
+    background: var(--accent) !important; color: var(--on-accent) !important;
+}
+[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+[data-testid="stTabs"] [data-baseweb="tab-border"] { background: transparent !important; }
+
+/* popovers, dialogs and menus (Streamlit's own surfaces) */
+[data-testid="stPopoverBody"],
+[data-testid="stModal"],
+[data-baseweb="popover"] [role="dialog"],
+[data-baseweb="menu"],
+[data-testid="stDialog"] {
+    background: var(--card) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+}
+[data-baseweb="menu"] li { color: var(--text) !important; }
+[data-baseweb="menu"] li:hover { background: var(--card-hover) !important; }
+
+/* dataframe and table chrome */
+[data-testid="stDataFrame"],
+[data-testid="stDataFrame"] > div,
+[data-testid="stTable"] table {
+    background: var(--card) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+[data-testid="stDataFrame"] th,
+[data-testid="stTable"] th {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+[data-testid="stDataFrame"] td,
+[data-testid="stTable"] td {
+    background: var(--card) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}

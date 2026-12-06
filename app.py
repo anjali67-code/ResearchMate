@@ -854,8 +854,13 @@ def render_pro_card(number: int, result: dict, profile: dict, cfg: dict, lang: s
 # SEARCH EXECUTION
 # ---------------------------------------------------------------------------
 
+# Bump this whenever search.py's query building or ranking changes: the cached
+# result sets are otherwise served for 30 minutes and hide the fix.
+SEARCH_CACHE_VERSION = 2
+
+
 @st.cache_data(ttl=1800, show_spinner=False)
-def cached_search(query: str, mode: str, location: str) -> list[dict]:
+def cached_search(query: str, mode: str, location: str, version: int = SEARCH_CACHE_VERSION) -> list[dict]:
     """Repeat searches are served from memory for 30 minutes."""
     return search_web(query, mode=mode, location=location)
 

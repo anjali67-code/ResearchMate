@@ -117,6 +117,25 @@ BLOG_PATH = re.compile(
     re.IGNORECASE,
 )
 
+# Personal mode is India-only: local.py resolves every place and PIN code through
+# Nominatim with country=India, so a store priced in dollars on a foreign domain
+# is not "near you" whatever Tavily thinks (it returned US dress shops for an
+# Indian PIN code during testing).
+FOREIGN_TLD_SUFFIXES = (
+    ".us", ".uk", ".co.uk", ".ca", ".au", ".nz", ".eu", ".de", ".fr", ".es",
+    ".it", ".nl", ".ae", ".sg", ".com.au",
+)
+FOREIGN_CURRENCY = re.compile(
+    r"(\$\s?\d|\busd\b|\bgbp\b|\beur\b|£\s?\d|€\s?\d)", re.IGNORECASE
+)
+INDIAN_CURRENCY = re.compile(r"(₹|\binr\b|\brupees?\b)", re.IGNORECASE)
+# Market/locale folders such as /eu/, /en-gb/ or /us/en/ mark a foreign storefront
+# even when the domain itself is a plain .com.
+FOREIGN_LOCALE_PATH = re.compile(
+    r"/(eu|uk|gb|us|ca|au|nz|de|fr|es|it|nl|ae|sg|en-gb|en-us|en-ca|en-au)(/|$)",
+    re.IGNORECASE,
+)
+
 PERSONAL_INTENT = (
     "shop", "store", "buy", "order", "delivery", "deliver", "price", "book",
     "bakery", "customised", "customized", "personalised", "personalized",
@@ -200,7 +219,7 @@ def build_query(mode: str, query: str, location: str = "") -> str:
         # Indian PIN codes are six digits. On their own Tavily geolocates them
         # randomly (a test with 585101 returned Adelaide florists), so the
         # country is added only for that shape of input.
-        if re.fullmatch(r"\d{6}", where):
+        if where and "india" not in where.lower():
             where = f"{where} India"
         intent = "shop order online delivery price"
         return f"{base} {where} {intent}".strip() if where else f"{base} {intent}"
@@ -251,6 +270,26 @@ def _url_key(url: str) -> str:
 def _depth(url: str) -> int:
     path = urlparse(url).path.strip("/")
     return 0 if not path else path.count("/") + 1
+
+
+def is_foreign_store(result: dict) -> bool:
+    """True when a Personal-mode shop clearly sells to a non-Indian market.
+
+    The word "India" is not proof of an Indian shop: a US dress seller listed an
+    item called "India Bandage Top" with prices in USD.  Prices are the stronger
+    signal, so a rupee price keeps a store and a dollar/euro/pound price without
+    one drops it.
+    """
+    url = result.get("url") or ""
+    host = _host(url)
+    text = f"{result.get('title') or ''} {result.get('content') or ''}"
+    if host.endswith(".in"):
+        return False
+    if any(host.endswith(suffix) for suffix in FOREIGN_TLD_SUFFIXES):
+        return True
+    if FOREIGN_LOCALE_PATH.search(urlparse(url).path or ""):
+        return True
+    return bool(FOREIGN_CURRENCY.search(text)) and not INDIAN_CURRENCY.search(text)
 
 
 def _matches_host(host: str, domain: str) -> bool:
@@ -363,6 +402,11 @@ def rank_results(
             continue
 
         if per_host.get(host, 0) >= MAX_PER_HOST:
+            continue
+
+        # Personal mode: drop shops that only sell to another country.
+        if mode == "personal" and is_foreign_store(result):
+            LOGGER.info("dropped foreign store: %s", url)
             continue
 
         # Drop results that never mention the topic at all (search engines
